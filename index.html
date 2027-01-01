@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-I0iGtSKmSTu0UajErEpUqoXg8/LX0/+WduFKfbPXV8M='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Qel9XQlB+poUQkO1RxfwNu77fh9avc20iltahqKTW74='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#2342d6">
 <link rel="manifest" href="manifest.webmanifest">
@@ -409,7 +409,7 @@ input,select,textarea,label.f input,label.f select{font-size:16px}
 </div></div>
 </section>
 <div class="filters" id="filters"></div>
-<div class="sortbar"><span class="muted" id="sorthint">Glissez les cartes pour les ranger à votre façon. Sur téléphone, appuyez longuement.</span><button type="button" class="ghost" id="resetorder" hidden>Remettre l'ordre d'origine</button><button type="button" class="btn" id="donesort" hidden>Terminé</button></div>
+<div class="sortbar"><span class="muted" id="sorthint">Glissez les cartes pour les ranger à votre façon. Sur téléphone, appuyez longuement puis touchez « Terminé ».</span><button type="button" class="ghost" id="resetorder" hidden>Remettre l'ordre d'origine</button><button type="button" class="btn" id="donesort" hidden>Terminé</button></div>
 <div class="grid" id="grid"></div>
 <section class="facts">
 <div><h2>Aucun envoi</h2><p>Le traitement se fait dans votre navigateur. Vos documents ne sont transmis à aucun serveur.</p></div>
@@ -670,7 +670,7 @@ function sortable(grid){
   $("#donesort").onclick=()=>editing(false);
   addEventListener("keydown",e=>{if(e.key==="Escape")editing(false)});
   function lift(){
-    editing(true);const d=drag,r=d.card.getBoundingClientRect();d.on=true;dragged=true;navigator.vibrate?.(15);
+    editing(true);const d=drag,r=d.card.getBoundingClientRect();d.on=true;dragged=true;navigator.vibrate?.(15);if(!d.touch)$("#donesort").hidden=true;
     d.dx=d.x-r.left;d.dy=d.y-r.top;
     d.ghost=d.card.cloneNode(true);d.ghost.classList.add("ghostcard");d.ghost.removeAttribute("href");d.ghost.style.width=r.width+"px";d.ghost.style.height=r.height+"px";
     d.ghost.classList.remove("still");document.body.append(d.ghost);d.card.classList.add("slot");document.body.classList.add("sorting");
@@ -698,7 +698,7 @@ function sortable(grid){
   function stop(){
     if(!drag)return;clearTimeout(drag.timer);cancelAnimationFrame(drag.raf);
     if(drag.on){const{ghost,card}=drag,land=()=>{ghost.remove();card.classList.remove("slot")};
-      document.body.classList.remove("sorting");keepOrder();setTimeout(()=>dragged=false,0);
+      document.body.classList.remove("sorting");keepOrder();if(!drag.touch)editing(false);setTimeout(()=>dragged=false,0);
       if(calm.matches)land();else{const r=card.getBoundingClientRect();
         ghost.animate([{},{left:r.left+"px",top:r.top+"px",transform:"scale(1)",rotate:"0deg"}],{duration:260,easing:"cubic-bezier(.3,1.3,.5,1)",fill:"forwards"}).finished.then(land,land)}}
     drag=null;removeEventListener("pointermove",move);removeEventListener("pointerup",stop);removeEventListener("pointercancel",stop);
